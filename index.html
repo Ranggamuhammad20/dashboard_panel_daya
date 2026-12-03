@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Kualitas Daya</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      :root {
+        --navy: #103d70;
+        --blue: #1474a6;
+        --teal: #08bda8;
+        --bg: #eef3fa;
+        --ink: #18345c;
+        --muted: #7185a3;
+        --green: #08a889;
+        --orange: #f6a11a;
+        --red: #f21d50;
+        --line: #dce5ef;
+        --card: #fff;
+        --shadow: 0 2px 9px rgba(26, 55, 91, 0.06);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        font-family: Arial, Helvetica, sans-serif;
+        color: var(--ink);
+      }
+      .wrap {
+        max-width: 1600px;
+        margin: auto;
+        padding: 17px 22px 24px;
+      }
+      .header {
+        min-height: 96px;
+        border-radius: 5px;
+        background: linear-gradient(
+          105deg,
+          #123d70 0%,
+          #087fa0 53%,
+          #08bda8 100%
+        );
+        color: #fff;
+        padding: 17px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        box-shadow: var(--shadow);
+      }
+      .header h1 {
+        font-size: 29px;
+        letter-spacing: 0.2px;
+        margin: 0 0 8px;
+        font-weight: 800;
+      }
+      .header p {
+        font-size: 14px;
+        margin: 0;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+      }
+      .header .period {
+        font-size: 14px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: 1.05fr 1.2fr 1fr 1.25fr;
+        gap: 8px;
+        margin: 14px 0;
+      }
+      .filterbox {
+        background: #fff;
+        border: 1px solid var(--line);
+        padding: 8px 13px;
+        min-height: 53px;
+      }
+      .filterbox label {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      .filterbox select,
+      .filterbox input {
+        border: 0;
+        outline: 0;
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 13px;
+        background: transparent;
+        width: 100%;
+      }
+      .filterbox .static {
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .statusline {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        margin: 9px 5px 8px;
+        font-size: 14px;
+        font-weight: 800;
+        flex-wrap: wrap;
+      }
+      .statusline .spacer {
+        flex: 1;
+      }
+      .dot {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        margin-right: 6px;
+      }
+      .statusline .count {
+        font-size: 14px;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 13px;
+        margin-bottom: 17px;
+      }
+      .kpi {
+        background: var(--card);
+        min-height: 76px;
+        box-shadow: var(--shadow);
+        border-left: 9px solid var(--blue);
+        padding: 11px 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .kpi .label {
+        font-size: 10px;
+        color: var(--muted);
+        font-weight: 800;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      .kpi .value {
+        font-size: 29px;
+        line-height: 1;
+        font-weight: 800;
+        color: var(--blue);
+      }
+      .kpi .unit {
+        font-size: 11px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .kpi .sub {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .kpi.red {
+        border-color: var(--red);
+      }
+      .kpi.red .value {
+        color: var(--red);
+      }
+      .kpi.orange {
+        border-color: var(--orange);
+      }
+      .kpi.orange .value {
+        color: var(--orange);
+      }
+      .kpi.green {
+        border-color: var(--green);
+      }
+      .kpi.green .value {
+        color: var(--green);
+      }
+      .kpi.teal {
+        border-color: var(--teal);
+      }
+      .kpi.teal .value {
+        color: var(--teal);
+      }
+      .row2 {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 17px;
+        margin-bottom: 17px;
+      }
+      .row3 {
+        display: grid;
+        grid-template-columns: 1.35fr 0.95fr 1.05fr;
+        gap: 17px;
+      }
+      .panel {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 13px 15px;
+        box-shadow: var(--shadow);
+        min-width: 0;
+      }
+      .panel h3 {
+        font-size: 13px;
+        margin: 0 0 9px;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: #193b6b;
+      }
+      .panel .hint {
+        font-size: 10px;
+        color: var(--muted);
+        margin: -3px 0 8px;
+      }
+      .chartbox {
+        height: 185px;
+        position: relative;
+      }
+      .chartbox.tall {
+        height: 190px;
+      }
+      .heatwrap {
+        height: 184px;
+        overflow: auto;
+      }
+      .heatmap {
+        display: grid;
+        grid-template-columns: 32px repeat(14, minmax(18px, 1fr));
+        gap: 2px;
+        min-width: 430px;
+        height: 100%;
+        align-items: stretch;
+      }
+      .heatcell {
+        border-radius: 2px;
+        min-height: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 8px;
+        color: #34516f;
+      }
+      .heathead {
+        font-size: 9px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .heatrow {
+        display: grid;
+        grid-template-rows: repeat(24, minmax(5px, 1fr));
+        gap: 2px;
+      }
+      .heatcol {
+        display: grid;
+        grid-template-rows: repeat(24, minmax(5px, 1fr));
+        gap: 2px;
+      }
+      .heatlegend {
+        display: flex;
+        gap: 13px;
+        align-items: center;
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 8px;
+        flex-wrap: wrap;
+      }
+      .swatch {
+        width: 19px;
+        height: 9px;
+        display: inline-block;
+        margin-right: 4px;
+        vertical-align: middle;
+      }
+      .tablewrap {
+        max-height: 190px;
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10px;
+      }
+      th {
+        background: #e8f1f8;
+        color: #25466e;
+        text-align: left;
+        padding: 8px 6px;
+        position: sticky;
+        top: 0;
+      }
+      td {
+        padding: 7px 6px;
+        border-bottom: 1px solid #edf1f5;
+      }
+      tr.danger {
+        background: #fff3f4;
+      }
+      td.alert {
+        color: #e21c48;
+        font-weight: 800;
+      }
+      .footer {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin: 39px 4px 0;
+        font-size: 11px;
+        color: #405778;
+        flex-wrap: wrap;
+      }
+      .footer strong {
+        color: #41628b;
+        margin-right: 22px;
+      }
+      .legenditem {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-right: 18px;
+      }
+      .upload {
+        font-size: 11px;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.17);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        padding: 7px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .upload input {
+        display: none;
+      }
+      .notice {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      @media (max-width: 1050px) {
+        .kpis {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .row2 {
+          grid-template-columns: 1fr;
+        }
+        .row3 {
+          grid-template-columns: 1fr 1fr;
+        }
+        .row3 .panel:last-child {
+          grid-column: 1/-1;
+        }
+      }
+      @media (max-width: 700px) {
+        .wrap {
+          padding: 10px;
+        }
+        .header {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .header h1 {
+          font-size: 22px;
+        }
+        .filters {
+          grid-template-columns: 1fr 1fr;
+        }
+        .kpis {
+          grid-template-columns: 1fr 1fr;
+        }
+        .row3 {
+          grid-template-columns: 1fr;
+        }
+        .row3 .panel:last-child {
+          grid-column: auto;
+        }
+        .statusline {
+          gap: 12px;
+        }
+        .kpi .value {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="header">
+        <div>
+          <h1>DASHBOARD KUALITAS DAYA</h1>
+          <p>PANEL UTAMA &nbsp;•&nbsp; MONITORING 3 KAPAL</p>
+        </div>
+        <div
+          style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap"
+        >
+          <div class="period" id="headerPeriod">01–14 SEPTEMBER 2026</div>
+          <label class="upload"
+            >Unggah CSV<input id="csvUpload" type="file" accept=".csv,text/csv"
+          /></label>
+        </div>
+      </header>
+
+      <section class="filters">
+        <div class="filterbox">
+          <label>Kapal</label
+          ><select id="shipFilter">
+            <option value="all">Semua Kapal</option>
+          </select>
+        </div>
+        <div class="filterbox">
+          <label>Rentang tanggal</label>
+          <div style="display: flex; gap: 7px">
+            <input id="dateFrom" type="date" /><input id="dateTo" type="date" />
+          </div>
+        </div>
+        <div class="filterbox">
+          <label>Nominal</label>
+          <div class="static">400 V &nbsp;•&nbsp; 50 Hz</div>
+        </div>
+        <div class="filterbox">
+          <label>Ambang</label>
+          <div class="static">
+            THD 5% / 8% &nbsp;•&nbsp; Frekuensi 0,5 / 1 Hz
+          </div>
+        </div>
+      </section>
+
+      <div class="statusline">
+        <span style="color: #547397">STATUS KESELURUHAN</span>
+        <span style="color: var(--red)"
+          ><i class="dot" style="background: var(--red)"></i
+          ><span id="dangerTop" class="count">BAHAYA 4</span></span
+        >
+        <span style="color: var(--orange)"
+          ><i class="dot" style="background: var(--orange)"></i
+          ><span id="warningTop" class="count">PERINGATAN 93</span></span
+        >
+        <span style="color: var(--green)"
+          ><i class="dot" style="background: var(--green)"></i
+          ><span id="normalTop" class="count">NORMAL 911</span></span
+        >
+        <span class="spacer"></span
+        ><span id="recordCount" style="color: #547397">1.008 PENGUKURAN</span>
+      </div>
+
+      <section class="kpis">
+        <article class="kpi">
+          <div>
+            <div class="label">Total Gangguan</div>
+            <div class="value" id="kpiFaults">97</div>
+            <div class="sub">Peringatan + bahaya</div>
+          </div>
+          <div class="unit">kejadian</div>
+        </article>
+        <article class="kpi red">
+          <div>
+            <div class="label">Bahaya</div>
+            <div class="value" id="kpiDanger">4</div>
+            <div class="sub">Target operasional: 0</div>
+          </div>
+          <div class="unit">kejadian</div>
+        </article>
+        <article class="kpi orange">
+          <div>
+            <div class="label">Peringatan</div>
+            <div class="value" id="kpiWarning">93</div>
+            <div class="sub">Status THD / parameter abnormal</div>
+          </div>
+          <div class="unit">kejadian</div>
+        </article>
+        <article class="kpi green">
+          <div>
+            <div class="label">Rata-rata THD</div>
+            <div class="value" id="kpiThd">4,20</div>
+            <div class="sub">Ambang nominal ≤ 5%</div>
+          </div>
+          <div class="unit">%</div>
+        </article>
+        <article class="kpi teal">
+          <div>
+            <div class="label">Faktor Daya</div>
+            <div class="value" id="kpiPf">0,86</div>
+            <div class="sub">Rata-rata seluruh data</div>
+          </div>
+          <div class="unit">rata-rata</div>
+        </article>
+      </section>
+
+      <section class="row2">
+        <article class="panel">
+          <h3>↗ Trend THD Tegangan per Kapal</h3>
+          <div class="chartbox"><canvas id="trendChart"></canvas></div>
+        </article>
+        <article class="panel">
+          <h3>↗ Jumlah Gangguan per Kapal</h3>
+          <div class="chartbox"><canvas id="shipChart"></canvas></div>
+        </article>
+      </section>
+
+      <section class="row3">
+        <article class="panel">
+          <h3>◉ Pola Waktu Gangguan</h3>
+          <p class="hint">Jumlah abnormal per tanggal × jam (gabungan kapal)</p>
+          <div class="heatwrap"><div id="heatmap" class="heatmap"></div></div>
+          <div class="heatlegend">
+            <span><i class="swatch" style="background: #eaf5fa"></i>0</span
+            ><span><i class="swatch" style="background: #8edce9"></i>1</span
+            ><span><i class="swatch" style="background: #05acd0"></i>2</span
+            ><span><i class="swatch" style="background: #ffa51d"></i>3+</span>
+          </div>
+        </article>
+        <article class="panel">
+          <h3>⌁ Arus vs THD</h3>
+          <div class="chartbox tall"><canvas id="scatterChart"></canvas></div>
+        </article>
+        <article class="panel">
+          <h3>✳ Rincian Kejadian Bahaya</h3>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Kapal</th>
+                  <th>V (V)</th>
+                  <th>Hz</th>
+                  <th>THD (%)</th>
+                </tr>
+              </thead>
+              <tbody id="dangerRows"></tbody>
+            </table>
+          </div>
+          <p class="notice" id="dangerNote">
+            Frekuensi menyimpang dan tegangan turun pada kejadian bahaya.
+          </p>
+        </article>
+      </section>
+
+      <footer class="footer">
+        <strong>LEGENDA STATUS</strong>
+        <span class="legenditem"
+          ><i class="dot" style="background: var(--green)"></i>Normal</span
+        >
+        <span class="legenditem"
+          ><i class="dot" style="background: var(--orange)"></i>Peringatan</span
+        >
+        <span class="legenditem"
+          ><i class="dot" style="background: var(--red)"></i>Bahaya</span
+        >
+        <span style="margin-left: auto"
+          ><strong>HEATMAP</strong>
+          <i class="swatch" style="background: #8edce9"></i>1
+          <i class="swatch" style="background: #05acd0"></i>2
+          <i class="swatch" style="background: #ffa51d"></i>3+</span
+        >
+      </footer>
+      <div class="notice">
+        Sumber data: kualitas_daya_panel(2).csv. Dashboard berjalan di browser
+        dan dapat diperbarui dengan mengunggah file CSV baru.
+      </div>
+    </div>
+
+    <script>
+      let allRows = [],
+        charts = {};
+      const COLORS = {
+        bahaya: "#f21d50",
+        peringatan: "#f6a11a",
+        normal: "#08a889",
+      };
+
+      function parseCSV(text) {
+        const lines = text.trim().split(/\r?\n/);
+        const headers = lines
+          .shift()
+          .split(",")
+          .map((x) => x.trim());
+        return lines.filter(Boolean).map((line) => {
+          const vals = line.split(",");
+          const o = {};
+          headers.forEach((h, i) => (o[h] = (vals[i] ?? "").trim()));
+          [
+            "Tegangan_V",
+            "Frekuensi_Hz",
+            "Arus_A",
+            "THD_Tegangan_Persen",
+            "Faktor_Daya",
+          ].forEach((k) => (o[k] = Number(o[k])));
+          o._date = new Date(o.Waktu.replace(" ", "T") + ":00");
+          return o;
+        });
+      }
+
+      function fmt(n, d = 0) {
+        return Number(n).toLocaleString("id-ID", {
+          minimumFractionDigits: d,
+          maximumFractionDigits: d,
+        });
+      }
+
+      function dateStr(d) {
+        return d.toISOString().slice(0, 10);
+      }
+
+      function filtered() {
+        const ship = document.getElementById("shipFilter").value,
+          from = document.getElementById("dateFrom").value,
+          to = document.getElementById("dateTo").value;
+        return allRows.filter(
+          (r) =>
+            (ship === "all" || r.Kapal === ship) &&
+            (!from || dateStr(r._date) >= from) &&
+            (!to || dateStr(r._date) <= to),
+        );
+      }
+
+      function setOptions() {
+        const ships = [...new Set(allRows.map((r) => r.Kapal))].sort();
+        const s = document.getElementById("shipFilter");
+        s.innerHTML =
+          '<option value="all">Semua Kapal</option>' +
+          ships.map((x) => `<option>${x}</option>`).join("");
+        const dates = allRows.map((r) => dateStr(r._date)).sort();
+        document.getElementById("dateFrom").value = dates[0];
+        document.getElementById("dateTo").value = dates[dates.length - 1];
+      }
+
+      function update() {
+        const rows = filtered(),
+          n = rows.length;
+        const count = (s) =>
+          rows.filter((r) => r.Status.toLowerCase() === s).length;
+        const danger = count("bahaya"),
+          warning = count("peringatan"),
+          normal = count("normal"),
+          faults = danger + warning;
+        document.getElementById("kpiFaults").textContent = fmt(faults);
+        document.getElementById("kpiDanger").textContent = fmt(danger);
+        document.getElementById("kpiWarning").textContent = fmt(warning);
+        document.getElementById("kpiThd").textContent = fmt(
+          n ? rows.reduce((a, r) => a + r.THD_Tegangan_Persen, 0) / n : 0,
+          2,
+        );
+        document.getElementById("kpiPf").textContent = fmt(
+          n ? rows.reduce((a, r) => a + r.Faktor_Daya, 0) / n : 0,
+          2,
+        );
+        document.getElementById("dangerTop").textContent =
+          "BAHAYA " + fmt(danger);
+        document.getElementById("warningTop").textContent =
+          "PERINGATAN " + fmt(warning);
+        document.getElementById("normalTop").textContent =
+          "NORMAL " + fmt(normal);
+        document.getElementById("recordCount").textContent =
+          fmt(n) + " PENGUKURAN";
+        const f = document.getElementById("dateFrom").value,
+          t = document.getElementById("dateTo").value;
+        document.getElementById("headerPeriod").textContent =
+          f && t
+            ? `${f.slice(8, 10)}–${t.slice(8, 10)} ${new Date(t + "T00:00:00").toLocaleDateString("id-ID", { month: "long", year: "numeric" }).toUpperCase()}`
+            : "RENTANG TANGGAL";
+        renderTrend(rows);
+        renderShips(rows);
+        renderHeat(rows);
+        renderScatter(rows);
+        renderDanger(rows);
+      }
+      function killChart(id) {
+        if (charts[id]) charts[id].destroy();
+      }
+
+      function renderTrend(rows) {
+        killChart("trend");
+        const ships = [...new Set(rows.map((r) => r.Kapal))].sort();
+        const colors = ["#f2a23a", "#6c7e91", "#2587c3"];
+        const labels = [...new Set(rows.map((r) => r.Waktu))].sort();
+        const datasets = ships.map((s, i) => ({
+          label: s,
+          data: labels.map((t) => {
+            const z = rows.filter((r) => r.Kapal === s && r.Waktu === t);
+            return z.length
+              ? z.reduce((a, r) => a + r.THD_Tegangan_Persen, 0) / z.length
+              : null;
+          }),
+          borderColor: colors[i % 3],
+          backgroundColor: colors[i % 3],
+          borderWidth: 1.5,
+          pointRadius: 0,
+          tension: 0.22,
+          spanGaps: false,
+        }));
+        charts.trend = new Chart(document.getElementById("trendChart"), {
+          type: "line",
+          data: { labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: {
+                position: "top",
+                labels: { boxWidth: 18, font: { size: 10 } },
+              },
+            },
+            scales: {
+              x: {
+                ticks: { maxTicksLimit: 8, font: { size: 9 } },
+                grid: { display: false },
+              },
+              y: {
+                title: { display: true, text: "THD (%)", font: { size: 10 } },
+                ticks: { font: { size: 9 } },
+                min: 2,
+                max: 8,
+              },
+            },
+          },
+        });
+      }
+
+      function renderShips(rows) {
+        killChart("ships");
+        const ships = [...new Set(allRows.map((r) => r.Kapal))].sort();
+        const vals = ships.map(
+          (s) =>
+            rows.filter((r) => r.Kapal === s && r.Status !== "Normal").length,
+        );
+        charts.ships = new Chart(document.getElementById("shipChart"), {
+          type: "bar",
+          data: {
+            labels: ships,
+            datasets: [
+              {
+                data: vals,
+                backgroundColor: ["#2479ad", "#f6a11a", "#9aaebb"],
+                borderRadius: 0,
+                barThickness: 26,
+              },
+            ],
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: (c) => c.raw + " gangguan" } },
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                grid: { color: "#e8eef4" },
+                ticks: { font: { size: 9 } },
+              },
+              y: { grid: { display: false }, ticks: { font: { size: 10 } } },
+            },
+          },
+        });
+      }
+
+      function renderHeat(rows) {
+        const root = document.getElementById("heatmap");
+        root.innerHTML = "";
+        const dates = [...new Set(allRows.map((r) => dateStr(r._date)))].sort();
+        const shownDates = dates.filter(
+          (d) =>
+            (!document.getElementById("dateFrom").value ||
+              d >= document.getElementById("dateFrom").value) &&
+            (!document.getElementById("dateTo").value ||
+              d <= document.getElementById("dateTo").value),
+        );
+        root.style.gridTemplateColumns = `32px repeat(${Math.max(shownDates.length, 1)},minmax(18px,1fr))`;
+        const blank = document.createElement("div");
+        root.appendChild(blank);
+        shownDates.forEach((d) => {
+          const el = document.createElement("div");
+          el.className = "heathead";
+          el.textContent = d.slice(8, 10);
+          root.appendChild(el);
+        });
+        for (let h = 0; h < 24; h++) {
+          const lab = document.createElement("div");
+          lab.className = "heathead";
+          lab.textContent = String(h).padStart(2, "0");
+          root.appendChild(lab);
+          shownDates.forEach((d) => {
+            const cell = rows.filter(
+              (r) =>
+                dateStr(r._date) === d &&
+                r._date.getHours() === h &&
+                r.Status !== "Normal",
+            ).length;
+            const el = document.createElement("div");
+            el.className = "heatcell";
+            el.style.background =
+              cell === 0
+                ? "#edf5f9"
+                : cell === 1
+                  ? "#8edce9"
+                  : cell === 2
+                    ? "#05acd0"
+                    : "#ffa51d";
+            el.title = `${d} jam ${String(h).padStart(2, "0")}: ${cell} gangguan`;
+            el.textContent = cell || "";
+            root.appendChild(el);
+          });
+        }
+      }
+
+      function renderScatter(rows) {
+        killChart("scatter");
+        const ships = [...new Set(rows.map((r) => r.Kapal))].sort(),
+          palette = ["#2679d8", "#16a1a0", "#8ccf2e"];
+        const datasets = ships.map((s, i) => ({
+          label: s,
+          data: rows
+            .filter((r) => r.Kapal === s)
+            .map((r) => ({ x: r.Arus_A, y: r.THD_Tegangan_Persen })),
+          backgroundColor: palette[i % 3],
+          pointRadius: 3,
+          pointHoverRadius: 5,
+        }));
+        const pts = rows.filter(
+          (r) =>
+            Number.isFinite(r.Arus_A) && Number.isFinite(r.THD_Tegangan_Persen),
+        );
+        let mx = 0,
+          my = 0;
+        pts.forEach((p) => {
+          mx += p.Arus_A;
+          my += p.THD_Tegangan_Persen;
+        });
+        mx /= Math.max(pts.length, 1);
+        my /= Math.max(pts.length, 1);
+        let num = 0,
+          den = 0;
+        pts.forEach((p) => {
+          num += (p.Arus_A - mx) * (p.THD_Tegangan_Persen - my);
+          den += (p.Arus_A - mx) ** 2;
+        });
+        const slope = den ? num / den : 0,
+          inter = my - slope * mx;
+        datasets.push({
+          type: "line",
+          label: "Trendline",
+          data: [
+            {
+              x: Math.min(...pts.map((p) => p.Arus_A)),
+              y: slope * Math.min(...pts.map((p) => p.Arus_A)) + inter,
+            },
+            {
+              x: Math.max(...pts.map((p) => p.Arus_A)),
+              y: slope * Math.max(...pts.map((p) => p.Arus_A)) + inter,
+            },
+          ],
+          borderColor: "#65758a",
+          borderWidth: 1.5,
+          pointRadius: 0,
+          showLine: true,
+        });
+        charts.scatter = new Chart(document.getElementById("scatterChart"), {
+          type: "scatter",
+          data: { datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: {
+                title: { display: true, text: "Arus (A)", font: { size: 9 } },
+                ticks: { font: { size: 8 } },
+                grid: { color: "#edf1f5" },
+              },
+              y: {
+                title: { display: true, text: "THD (%)", font: { size: 9 } },
+                ticks: { font: { size: 8 } },
+                grid: { color: "#edf1f5" },
+              },
+            },
+          },
+        });
+      }
+
+      function renderDanger(rows) {
+        const data = rows
+          .filter((r) => r.Status.toLowerCase() === "bahaya")
+          .sort((a, b) => a.Waktu.localeCompare(b.Waktu));
+        document.getElementById("dangerRows").innerHTML = data.length
+          ? data
+              .map(
+                (r) =>
+                  `<tr class="danger"><td>${r.Waktu}</td><td>${r.Kapal}</td><td>${fmt(r.Tegangan_V, 1)}</td><td class="alert">${fmt(r.Frekuensi_Hz, 2)}</td><td>${fmt(r.THD_Tegangan_Persen, 2)}</td></tr>`,
+              )
+              .join("")
+          : '<tr><td colspan="5">Tidak ada kejadian bahaya pada filter ini.</td></tr>';
+        document.getElementById("dangerNote").textContent = data.length
+          ? "Terdapat " +
+            data.length +
+            " kejadian dengan status Bahaya pada filter aktif."
+          : "Tidak ditemukan kejadian bahaya pada filter aktif.";
+      }
+      async function loadDefault() {
+        try {
+          const r = await fetch("data.csv");
+          if (!r.ok) throw new Error("data.csv tidak ditemukan");
+          allRows = parseCSV(await r.text());
+          setOptions();
+          update();
+        } catch (e) {
+          document.getElementById("dangerNote").textContent =
+            "Data belum dimuat. Jalankan melalui server lokal atau unggah CSV menggunakan tombol di bagian atas.";
+        }
+      }
+
+      document.getElementById("csvUpload").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            allRows = parseCSV(reader.result);
+            setOptions();
+            update();
+          } catch (err) {
+            alert(
+              "File CSV tidak dapat dibaca. Periksa nama dan urutan kolom.",
+            );
+          }
+        };
+        reader.readAsText(file);
+      });
+      ["shipFilter", "dateFrom", "dateTo"].forEach((id) =>
+        document.getElementById(id).addEventListener("change", update),
+      );
+      loadDefault();
+    </script>
+  </body>
+</html>
